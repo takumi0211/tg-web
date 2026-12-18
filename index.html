@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8kbmEcoOO+sY6EyN8S8sk9BscSAwBfu6u1f2G59n63o=' 'sha256-izX9bT6+oF/mw4Ro+xo1k2lHDhPcI+HcKuxbYRz4u8s='; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme:dark)">
+<title>TG-WEB ｜ 個人用教材</title>
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style id="entry-style">
+:root{font:17px/1.65 -apple-system,BlinkMacSystemFont,system-ui,"Hiragino Sans",sans-serif;--surface:#fff;--ink:#1c1c1e;--sub:#5b5b61;--edge:#d1d1d6;--field:#f5f5f7;--primary:#1e6ef4;--on:#fff;--danger:#b51d31;color-scheme:light dark;background:var(--field);color:var(--ink)}
+@media(prefers-color-scheme:dark){:root{--surface:#1c1c1e;--ink:#f5f5f7;--sub:#c7c7cc;--edge:#545456;--field:#101011;--primary:#5cb8ff;--on:#001c33;--danger:#ff9298}}
+*{box-sizing:border-box}
+body{display:grid;margin:0;place-items:center;min-height:100vh;min-height:100dvh;padding:16px}
+main{width:min(100%,436px);background:var(--surface);border-radius:28px;padding:clamp(22px,6vw,38px);box-shadow:0 10px 40px #00000008}
+h1{font-size:29px;line-height:1.35;margin:11px 0 8px;letter-spacing:-.025em}
+img{border-radius:15px;width:60px;height:60px}
+p{font-size:15px;color:var(--sub);margin:8px 0 22px}
+label{display:flex;align-items:center;gap:9px;font-size:15px;min-height:46px}
+input,button{font:inherit}
+input[type=password]{width:100%;min-height:50px;padding:10px 13px;border-radius:13px;border:1px solid var(--edge);color:inherit;background:var(--field)}
+input[type=checkbox]{accent-color:var(--primary);height:20px;width:20px;margin:0}
+button{background:var(--primary);color:var(--on);border:none;width:100%;font-weight:620;min-height:49px;margin-top:10px;cursor:pointer;border-radius:30px}
+button:disabled{opacity:.6}
+#status{font-size:14px;color:var(--danger);margin:0}
+#status:not(:empty){margin:14px 0 2px}
+#keyLabel{min-height:32px;font-weight:600}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+  <img src="icon.png" alt="">
+  <h1>TG-WEB</h1>
+  <p id="intro">個人用の教材です。専用のQRコードを読み取るか、手元の鍵を入力してください。</p>
+  <form id="unlock" autocomplete="off" hidden>
+    <div id="manual">
+      <label id="keyLabel" for="code">教材の鍵</label>
+      <input id="code" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="鍵または専用リンク">
+    </div>
+    <label><input type="checkbox" id="remember" checked>このブラウザで次回から自動で開く</label>
+    <button type="submit">教材を開く</button>
+  </form>
+  <p id="status" role="alert"></p>
+  <noscript>教材を開くにはJavaScriptが必要です。</noscript>
+</main>
+<script>(async function(){
+  'use strict';
+  const file='course-d073af8158d9140a.bin';
+  const byId=id=>document.getElementById(id);
+  let fromLink='';
+  const isKeyHash=()=>location.hash.startsWith('#open=');
+  if(isKeyHash()){
+    fromLink=location.hash.slice(6);
+    history.replaceState(null,'',location.pathname);
+  }
+  window.addEventListener('hashchange',()=>{if(isKeyHash())location.reload()});
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});
+  const form=byId('unlock'), intro=byId('intro'), status=byId('status');
+  if(!crypto.subtle){
+    status.textContent='HTTPSを利用できるブラウザで開いてください。';
+    return;
+  }
+  // Only opt-in, non-exportable CryptoKeys are persisted. Never store the QR text.
+  function deviceKey(mode,value){
+    return new Promise((resolve,reject)=>{
+      const req=indexedDB.open('tg-web-pages-key-v1',1);
+      req.onupgradeneeded=()=>req.result.createObjectStore('device');
+      req.onerror=req.onblocked=()=>reject(new Error('storage'));
+      req.onsuccess=()=>{
+        const db=req.result;
+        try{
+          const tx=db.transaction('device',mode==='read'?'readonly':'readwrite');
+          const store=tx.objectStore('device');
+          const op=mode==='read'?store.get('book'):mode==='save'?store.put(value,'book'):store.delete('book');
+          tx.oncomplete=()=>{db.close();resolve(op.result)};
+          tx.onabort=tx.onerror=()=>{db.close();reject(new Error('storage'))};
+        }catch(e){db.close();reject(e)}
+      };
+    });
+  }
+  async function importCode(text){
+    const token=text.trim().split('#open=').at(-1);
+    if(!/^[A-Za-z0-9_-]{43}$/.test(token))throw new Error('key');
+    const bytes=Uint8Array.from(atob(token.replaceAll('-','+').replaceAll('_','/')+'='),c=>c.charCodeAt(0));
+    return crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['decrypt']);
+  }
+  async function start(key,remember){
+    const response=await fetch('./'+file,{credentials:'omit',referrerPolicy:'no-referrer'});
+    if(!response.ok)throw new Error('download');
+    const data=new Uint8Array(await response.arrayBuffer());
+    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.subarray(12));
+    const book=JSON.parse(new TextDecoder().decode(plain));
+    if(remember!==null){
+      try{await deviceKey(remember?'save':'clear',key)}
+      catch{if(remember)alert('鍵を保存できませんでした。次回も専用のQRコードから開いてください。')}
+    }
+    fromLink='';byId('code').value='';
+    const images={};
+    for(const [name,svg] of Object.entries(book.images)){
+      images[name]=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
+    }
+    window.TG={...book.content,images};
+    window.lockBook=async()=>{
+      try{await deviceKey('clear')}
+      catch{alert('保存した鍵を削除できません。ブラウザのサイトデータを確認してください。');return}
+      location.replace(location.pathname);
+    };
+    byId('entry-style').textContent=book.css;
+    document.body.innerHTML=book.body;
+    const script=document.createElement('script');
+    script.textContent=book.app;
+    document.body.append(script);
+  }
+  function failed(e){
+    status.textContent=e.name==='OperationError'||e.message==='key'?
+      '鍵が合いません。専用のQRコードか鍵を確認してください。':
+      '教材の読み込みに失敗しました。接続を確認して、もう一度開いてください。';
+    fromLink='';byId('manual').hidden=false;
+    intro.textContent='QRコードを読み直すか、教材の鍵を入力してください。';
+  }
+  if(fromLink){
+    intro.textContent='専用リンクを読み込みました。自分の端末でだけ自動で開く設定を使ってください。';
+    byId('manual').hidden=true;
+  }else{
+    const saved=await deviceKey('read').catch(()=>null);
+    if(saved){
+      intro.textContent='教材を開いています…';
+      try{await start(saved,null);return}catch(e){failed(e)}
+    }
+  }
+  form.hidden=false;
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const button=form.querySelector('button');
+    if(button.disabled)return;
+    button.disabled=true;status.textContent='';button.textContent='開いています…';
+    try{
+      const key=await importCode(fromLink||byId('code').value);
+      await start(key,byId('remember').checked);
+    }catch(e){failed(e);button.disabled=false;button.textContent='教材を開く'}
+  });
+})();
+</script>
+</body>
+</html>
