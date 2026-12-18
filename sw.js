@@ -1,6 +1,6 @@
 // Store only the sealed shell and ciphertext. Never cache the page's fragment or key.
 const prefix='tg-web-offline-v1-';
-const name=prefix+'37cac84873d72bca';
+const name=prefix+'9f3495cebed9256a';
 const page=new URL('./',self.registration.scope).href;
 const files=['./','./icon.png','./manifest.webmanifest'].map(f=>new URL(f,page).href);
 const pages='tg-web-sealed-frames-v1';
