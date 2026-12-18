@@ -1,6 +1,6 @@
 // Store only the sealed shell and ciphertext. Never cache the page's fragment or key.
 const prefix='tg-web-offline-v1-';
-const name=prefix+'092194f6f0aca73a';
+const name=prefix+'5d457d017a3e459b';
 const page=new URL('./',self.registration.scope).href;
 const files=['./','./icon.png','./manifest.webmanifest'].map(f=>new URL(f,page).href);
 const pages='tg-web-sealed-frames-v1';
@@ -49,5 +49,5 @@ self.addEventListener('fetch',event=>{
   const key=url.href===page+'index.html'?page:url.href;
   if(key===page)event.respondWith(navigation());
   else if(files.includes(key))event.respondWith(caches.open(name).then(async c=>(await c.match(key))||fetch(req)));
-  else if(key.startsWith(page)&&/^img-[\da-f]{24}\.bin$/.test(key.slice(page.length)))event.respondWith(frame(key));
+  else if(key.startsWith(page)&&/^(?:img|q)-[\da-f]{24}\.bin$/.test(key.slice(page.length)))event.respondWith(frame(key));
 });
