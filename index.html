@@ -5,17 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8kbmEcoOO+sY6EyN8S8sk9BscSAwBfu6u1f2G59n63o=' 'sha256-izX9bT6+oF/mw4Ro+xo1k2lHDhPcI+HcKuxbYRz4u8s='; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme:light)">
-<meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme:dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JuBEGlD7yKRfy0fvsbHY/Cj1gcu08YzYspEIDbmTOso=' 'sha256-izX9bT6+oF/mw4Ro+xo1k2lHDhPcI+HcKuxbYRz4u8s='; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#ffffff">
 <title>TG-WEB ｜ 個人用教材</title>
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style id="entry-style">
-:root{font:17px/1.65 -apple-system,BlinkMacSystemFont,system-ui,"Hiragino Sans",sans-serif;--surface:#fff;--ink:#1c1c1e;--sub:#5b5b61;--edge:#d1d1d6;--field:#f5f5f7;--primary:#1e6ef4;--on:#fff;--danger:#b51d31;color-scheme:light dark;background:var(--field);color:var(--ink)}
-@media(prefers-color-scheme:dark){:root{--surface:#1c1c1e;--ink:#f5f5f7;--sub:#c7c7cc;--edge:#545456;--field:#101011;--primary:#5cb8ff;--on:#001c33;--danger:#ff9298}}
+:root{font:17px/1.65 -apple-system,BlinkMacSystemFont,system-ui,"Hiragino Sans",sans-serif;--surface:#fff;--ink:#1c1c1e;--sub:#5b5b61;--edge:#d1d1d6;--field:#f5f5f7;--primary:#1e6ef4;--on:#fff;--danger:#b51d31;color-scheme:only light;background:var(--field);color:var(--ink)}
 *{box-sizing:border-box}
 body{display:grid;margin:0;place-items:center;min-height:100vh;min-height:100dvh;padding:16px}
 main{width:min(100%,436px);background:var(--surface);border-radius:28px;padding:clamp(22px,6vw,38px);box-shadow:0 10px 40px #00000008}
@@ -53,7 +51,7 @@ button:disabled{opacity:.6}
 </main>
 <script>(async function(){
   'use strict';
-  const file='course-d073af8158d9140a.bin';
+  const file='course-ebc5a6e2405ce52b.bin';
   const byId=id=>document.getElementById(id);
   let fromLink='';
   const isKeyHash=()=>location.hash.startsWith('#open=');

@@ -1,8 +1,8 @@
 // Cache the locked shell and ciphertext only. Restrict all routing to this project.
 const prefix='tg-web-offline-v1-';
-const name=prefix+'890112aa7ec65da5';
+const name=prefix+'d758518f5ad451b3';
 const page=new URL('./',self.registration.scope).href;
-const files=['./','./icon.png','./manifest.webmanifest','./course-d073af8158d9140a.bin'].map(f=>new URL(f,page).href);
+const files=['./','./icon.png','./manifest.webmanifest','./course-ebc5a6e2405ce52b.bin'].map(f=>new URL(f,page).href);
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
     const cache=await caches.open(name);
